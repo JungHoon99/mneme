@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=75,<81"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "mneme-memory"
+version = "0.2.0"
+description = "Local-first, temporal memory store with hybrid retrieval"
+readme = {text = "Local-first, temporal memory store with hybrid retrieval.", content-type = "text/plain"}
+requires-python = ">=3.11"
+dependencies = [
+  "chromadb>=1.5.9,<2",
+  "ollama>=0.6.2,<0.8",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=9.1.1,<10"]
+
+[tool.setuptools.packages.find]
+include = ["mneme*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
