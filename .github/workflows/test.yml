@@ -11,5 +11,5 @@ jobs:
         with:
           python-version: '3.11'
       - run: python -m pip install .
-      - run: python -m unittest test_public
+      - run: python -m unittest test_public test_updates
       - run: python -m bench.run

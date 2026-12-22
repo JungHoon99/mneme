@@ -1383,6 +1383,37 @@ class MnemeStore:
             self._bump_generation()
         return memory
 
+    def correct_turn(self, key, turn, *, verify=None):
+        """Apply one strict, keyed correction. Optional verifier can veto it."""
+        from .relations import Candidate, bind, grounded_proposals, substitute_value
+        aliases = {'dev': ('dev', 'development', '개발'), 'local': ('local', '로컬'),
+                   'prod': ('prod', 'production', '운영'), 'staging': ('staging', '스테이징')}
+        def scoped(scope, text):
+            return any(re.search(r'(?<![a-z])' + a + r'(?![a-z])', text.lower()) for a in aliases[scope])
+        opts = dict(scope_aliases=aliases, scope_in_evidence=scoped)
+        def current():
+            return [m for _, m in self._key_records(key) if m.is_searchable_at() and not m.is_expired()]
+        rows = current()
+        if len(rows) != 1 or not rows[0].value:
+            return None
+        old = rows[0]
+        c = Candidate(old.id, old.layer, key, old.value, old.content, handle='m0')
+        proposals = grounded_proposals(turn, [c], **opts)
+        if len(proposals) != 1 or proposals[0]['relation'] != 'correction':
+            return None
+        proposal = proposals[0]
+        if not bind(turn, proposal, c, **opts).ok:
+            return None
+        value = proposal['new_value']
+        content = substitute_value(old.content, old.value, value)
+        if not content or (verify is not None and verify(turn, key, value) is not True):
+            return None
+        with self._process_write_guard():
+            self._refresh_if_changed()
+            if [(m.id, m.content, m.value) for m in current()] != [(old.id, old.content, old.value)]:
+                return None
+            return self.save(content, memory_key=key, value=value, is_correction=True, deduplicate=False)
+
     def save(
         self,
         content: str,

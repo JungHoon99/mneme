@@ -27,6 +27,10 @@ flowchart LR
   C --> E --> F[Validity filtering and ranking] --> G[Top k]
 ```
 
+## Checked corrections
+
+`db.correct_turn(key, turn, verify=None)` checks one caller-selected key and a numeric change against the current record. It returns the replacement or `None`. An optional `verify(turn, key, value)` callback can veto the write. Use `mneme.local.open_store` for offline operation. This is a conservative heuristic, not a general intent classifier. For standalone quantity conversion, `mneme.quantity.reconcile("30 books", "12권")` returns `"30권"`.
+
 ## Can retrieval alone resolve updates?
 
 In this small fixture, **no**. All four unkeyed configurations returned the obsolete port in the top three for 12/12 update queries. Supplying explicit port keys to Mneme at write time reduced this to 0/12 while retaining the new value in 12/12. This separate intervention uses extra information; it is not automatic contradiction detection.
